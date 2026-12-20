@@ -1,0 +1,1 @@
+DET(["miscp",{"001":{"a":[["PP",["Psyche"],"40",[""]]],"w":[["P","x2"]],"c":2,"f":["New Species. Little God or Evil?"]}}])
