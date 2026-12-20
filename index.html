@@ -59,9 +59,13 @@ dialog::backdrop{background:#000b}dialog h2{margin:0 0 4px;font-size:19px}
 #st>div button:first-child{border-radius:6px 0 0 6px}#st>div button:last-child{border-radius:0 6px 6px 0}#st>div button[aria-pressed=true]{background:var(--ac);color:#000;font-weight:700}
 #sp{position:absolute;left:0;right:0;bottom:0;min-height:92px;padding:12px;background:#14161af2;font-size:15px}#sp .one{display:flex;gap:12px;align-items:center}#sp .one img{width:52px;border-radius:3px}#sp .one div{flex:1;min-width:0}#sp .one b{display:block}
 #sp small{color:var(--mut)}#sp .ch{display:flex;gap:10px;margin-top:8px;overflow-x:auto}#sp .ch button{flex:0 0 92px;background:none;color:var(--fg);padding:0 0 4px;font-size:12px;line-height:1.25;overflow-wrap:anywhere}#sp .ch img{width:74px;aspect-ratio:63/88;border-radius:3px;display:block;margin:0 auto 4px}#sp .ch b{color:var(--ac);display:block}
+.ht{display:flex;gap:10px;align-items:center}.ht .big{flex:1}
+.kl{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.kl button{flex-direction:column;align-items:stretch;gap:0;padding:0;margin:0;height:100%;overflow:hidden;position:relative}.kl .art{width:100%;aspect-ratio:63/46;object-fit:cover;object-position:top;background:var(--bg)}.kl .tx{padding:8px 10px 10px}.kl .t1{display:block}.kl .t1>span{display:block}.kl .e{position:absolute;top:6px;right:6px;width:26px;height:26px;font-size:15px}
+.pl{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline;margin:4px 0}.pl span{font-size:14px}.pl b{font-size:22px}.pl small{color:var(--mut)}#pr p{margin:4px 0}
+.buy{display:block;text-align:center;background:var(--ac);color:#000;border-radius:6px;padding:10px 14px;margin:8px 0;text-decoration:none;font-weight:600}.buy:focus-visible{outline:2px solid #fff;outline-offset:2px}
 </style></head><body>
 <header>
-<nav role="tablist"><button class="tab" role="tab" data-v="home"></button><button class="tab" role="tab" data-v="sets"></button><button class="tab" role="tab" data-v="dex"></button><button class="tab" role="tab" data-v="cards"></button>
+<nav role="tablist"><button class="tab" role="tab" data-v="home"></button><button class="tab" role="tab" data-v="sets"></button><button class="tab" role="tab" data-v="dex"></button><button class="tab" role="tab" data-v="info"></button>
 <select id="lang" aria-label="Sprache / Language"><option value="de">DE</option><option value="en">EN</option></select></nav>
 <div class="bar"><button id="scanb" aria-label="Scanner">📷</button><input id="q" type="search"><select id="sort"></select></div>
 <div class="bar" id="filters"><select id="fo"></select><select id="fg"></select><select id="ft"></select><select id="fr"></select></div>
@@ -91,9 +95,11 @@ const DEX=DB.D.map(([n,nd],i)=>({no:i+1,n,nd:nd||n,g:genOf(i+1),c:[]}));C.forEac
 const TY='GRWLPFDMYNC';
 
 const TX={
-de:{home:'Sammlung',sets:'Sets',dex:'Pokédex',cards:'Karten',search:'Name, Nummer, Set, Illustrator …',allOwn:'Alle',own:'Besitze ich',miss:'Fehlt mir',dup:'Doppelte',allGen:'Alle Gen.',allType:'Alle Typen',allRar:'Seltenheit',gen:n=>'Generation '+n,trainer:'Trainer',energy:'Energie',
+de:{home:'Sammlung',sets:'Sets',dex:'Pokédex',info:'Preis-Check',search:'Name, Nummer, Set, Illustrator …',allOwn:'Alle',own:'Besitze ich',miss:'Fehlt mir',dup:'Doppelte',allGen:'Alle Gen.',allType:'Alle Typen',allRar:'Seltenheit',gen:n=>'Generation '+n,trainer:'Trainer',energy:'Energie',
  S:{neu:'Neueste zuerst',alt:'Älteste zuerst',name:'Name A–Z',dexn:'Pokédex-Nr.',hp:'KP hoch → niedrig',rar:'Seltenheit',cnt:'Meiste Exemplare',last:'Zuletzt hinzugefügt'},
- of:(a,b)=>a.toLocaleString('de')+' von '+b.toLocaleString('de'),copies:n=>n.toLocaleString('de')+(n===1?' Exemplar':' Exemplare'),missing:n=>n?n.toLocaleString('de')+' fehlen':'komplett ✓',hits:n=>n.toLocaleString('de')+(n===1?' Karte':' Karten'),
+ of:(a,b)=>a.toLocaleString('de')+' von '+b.toLocaleString('de'),mine:'Alle meine Karten',tiles:'▦ Kacheln',list:'☰ Liste',infoGo:'📷 Karte scannen',infoTxt:'Scanne eine Karte und sieh Details, Wert und Kauflink. Hier kommt nichts in deine Sammlung. Du kannst oben auch nach dem Namen suchen.',infoAim:'Karte in den Rahmen halten. Details und Wert öffnen sich, gespeichert wird nichts.',next:'📷 Nächste Karte',
+ price:'Wert',pLoad:'Preis wird geladen …',pOff:'Preis braucht Internet. Tippe hier für einen neuen Versuch.',pNone:'Für diese Karte gibt es keinen Preis.',pTrend:'Trend',pLow:'ab',pAvg:'Ø 30 Tage',pInfo:d=>'Cardmarket, Stand '+d+' · Richtwert über alle Zustände und Sprachen.',pUS:d=>'TCGplayer (USA), Stand '+d+' · Kein Cardmarket-Preis vorhanden.',buy:'🛒 Bei Cardmarket kaufen',find:'🔍 Bei Cardmarket suchen',
+ copies:n=>n.toLocaleString('de')+(n===1?' Exemplar':' Exemplare'),missing:n=>n?n.toLocaleString('de')+' fehlen':'komplett ✓',hits:n=>n.toLocaleString('de')+(n===1?' Karte':' Karten'),
  recent:'Zuletzt hinzugefügt',byGen:'Nach Generation',byType:'Nach Typ',byRar:'Nach Seltenheit',other:'Trainer und Energie',empty:'Noch keine Karten. Tippe oben auf 📷 zum Scannen oder bei einer Karte auf das +.',none:'Nichts gefunden.',
  save:'⬇ Sammlung sichern',load:'⬆ Sicherung laden',saved:n=>'Gespeichert in Downloads: '+n,saveFail:'Speichern fehlgeschlagen',loadBad:'Das ist keine Catchblock-Sicherung.',loadQ:(n,o)=>'Sicherung mit '+n+' Karten laden? Deine jetzige Sammlung ('+o+' Karten) wird dadurch ersetzt.',loadGo:'Ersetzen',loaded:'Sammlung geladen',back:'Zurück',close:'Schließen',
  V:{n:'Normal',r:'Reverse Holo',h:'Holo','1':'1. Edition'},set:'Set',num:'Nummer',date:'Erschienen',rarity:'Seltenheit',type:'Typ',hp:'KP',stage:'Art',evo:'Entwickelt sich aus',ill:'Illustrator',genL:'Generation',dexL:'Pokédex',weak:'Schwäche',res:'Resistenz',ret:'Rückzug',reg:'Regulierungszeichen',more:'Eine mehr',less:'Eine weniger',add:'Zur Sammlung hinzufügen',added:(n,k)=>'+1 '+n+' ('+k+'×)',enOnly:'Für diese Karte gibt es nur englische Daten.',reImg:'Das Bild zeigt einen anderen Druck dieser Karte.',noImg:'Noch kein Bild verfügbar',txtFail:'Kartentext konnte nicht geladen werden.',
@@ -101,9 +107,11 @@ de:{home:'Sammlung',sets:'Sets',dex:'Pokédex',cards:'Karten',search:'Name, Numm
  R:{Common:'Häufig',Uncommon:'Nicht so häufig',Rare:'Selten','Holo Rare':'Selten Holo','Ultra Rare':'Ultra selten','Secret Rare':'Geheim selten',None:'Ohne Angabe','Illustration rare':'Illustration selten','Special illustration rare':'Besondere Illustration selten','Double rare':'Doppelt selten','Hyper rare':'Hyper selten','Shiny rare':'Schillernd selten','Radiant Rare':'Strahlend selten','Amazing Rare':'Erstaunlich selten','ACE SPEC':'ASS-KLASSE'},
  scOne:'Einzeln',scAuto:'Automatisch',scAim:a=>a?'Karte in den Rahmen legen. Nach dem Signal ist sie in der Sammlung, dann die nächste.':'Karte in den Rahmen halten. Sie öffnet sich dann groß.',scWhich:'Nicht sicher – welche ist es?',scSame:'Dieses Bild gibt es mehrmals. Vergleiche Set und Nummer unten auf der Karte:',scSkip:'Überspringen',scUndo:'Rückgängig',scNoCam:'Kein Zugriff auf die Kamera. Bitte die Kamera-Erlaubnis in den Einstellungen des Handys prüfen.',scLoad:'Kamera startet …',scAdded:(n,t)=>'Hinzugefügt · jetzt '+n+'× · '+t+' gescannt',scAgain:'Gleiche Karte noch einmal? Kurz wegnehmen und wieder hinlegen.',scMiss:'Nicht erkannt. Karte gerade in den Rahmen legen und Spiegelungen vermeiden. Sonst oben nach dem Namen suchen.',
  offQ:'Alles offline nutzen?',offTxt:'Lädt alle Kartenbilder (ca. 600 MB) einmal herunter. Danach läuft die App komplett ohne Internet. Am besten im WLAN.',offYes:'⬇ Alle Bilder offline speichern',offN:(a,b)=>'⬇ '+a+' / '+b+' gespeichert …',offDone:'✓ Alles offline gespeichert',offFail:n=>n+' Dateien fehlen noch – später erneut tippen'},
-en:{home:'Collection',sets:'Sets',dex:'Pokédex',cards:'Cards',search:'Name, number, set, illustrator …',allOwn:'All',own:'I own',miss:'Missing',dup:'Duplicates',allGen:'All gens',allType:'All types',allRar:'Rarity',gen:n=>'Generation '+n,trainer:'Trainer',energy:'Energy',
+en:{home:'Collection',sets:'Sets',dex:'Pokédex',info:'Price check',search:'Name, number, set, illustrator …',allOwn:'All',own:'I own',miss:'Missing',dup:'Duplicates',allGen:'All gens',allType:'All types',allRar:'Rarity',gen:n=>'Generation '+n,trainer:'Trainer',energy:'Energy',
  S:{neu:'Newest first',alt:'Oldest first',name:'Name A–Z',dexn:'Pokédex no.',hp:'HP high → low',rar:'Rarity',cnt:'Most copies',last:'Recently added'},
- of:(a,b)=>a.toLocaleString('en')+' of '+b.toLocaleString('en'),copies:n=>n.toLocaleString('en')+(n===1?' copy':' copies'),missing:n=>n?n.toLocaleString('en')+' missing':'complete ✓',hits:n=>n.toLocaleString('en')+(n===1?' card':' cards'),
+ of:(a,b)=>a.toLocaleString('en')+' of '+b.toLocaleString('en'),mine:'All my cards',tiles:'▦ Tiles',list:'☰ List',infoGo:'📷 Scan a card',infoTxt:'Scan a card to see its details, value and a link to buy it. Nothing here is added to your collection. You can also search by name above.',infoAim:'Hold a card in the frame. Details and value open, nothing is saved.',next:'📷 Next card',
+ price:'Value',pLoad:'Loading price …',pOff:'Prices need internet. Tap here to try again.',pNone:'There is no price for this card.',pTrend:'Trend',pLow:'from',pAvg:'30-day avg',pInfo:d=>'Cardmarket, as of '+d+' · Guide value across all conditions and languages.',pUS:d=>'TCGplayer (USA), as of '+d+' · No Cardmarket price available.',buy:'🛒 Buy on Cardmarket',find:'🔍 Search on Cardmarket',
+ copies:n=>n.toLocaleString('en')+(n===1?' copy':' copies'),missing:n=>n?n.toLocaleString('en')+' missing':'complete ✓',hits:n=>n.toLocaleString('en')+(n===1?' card':' cards'),
  recent:'Recently added',byGen:'By generation',byType:'By type',byRar:'By rarity',other:'Trainer and Energy',empty:'No cards yet. Tap 📷 above to scan or the + on a card.',none:'Nothing found.',
  save:'⬇ Back up collection',load:'⬆ Restore backup',saved:n=>'Saved to Downloads: '+n,saveFail:'Saving failed',loadBad:'This is not a Catchblock backup.',loadQ:(n,o)=>'Restore a backup with '+n+' cards? It replaces your current collection ('+o+' cards).',loadGo:'Replace',loaded:'Collection restored',back:'Back',close:'Close',
  V:{n:'Normal',r:'Reverse Holo',h:'Holo','1':'1st Edition'},set:'Set',num:'Number',date:'Released',rarity:'Rarity',type:'Type',hp:'HP',stage:'Kind',evo:'Evolves from',ill:'Illustrator',genL:'Generation',dexL:'Pokédex',weak:'Weakness',res:'Resistance',ret:'Retreat',reg:'Regulation mark',more:'One more',less:'One less',add:'Add to collection',added:(n,k)=>'+1 '+n+' ('+k+'×)',enOnly:'',reImg:'The image shows another print of this card.',noImg:'No image available yet',txtFail:'Card text could not be loaded.',
@@ -140,19 +148,21 @@ const RO=['ACE SPEC','Futuristic Rare','RGB Rare','Black White Rare','Mega Hyper
 const base=(a,c)=>a.s===c.s?a.p-c.p:c.s.i-a.s.i;
 const SORTS={neu:base,alt:(a,c)=>a.s===c.s?a.p-c.p:a.s.i-c.s.i,name:(a,c)=>co.compare(N(a),N(c))||base(a,c),dexn:(a,c)=>(a.dx[0]||9999)-(c.dx[0]||9999)||base(a,c),hp:(a,c)=>c.hp-a.hp||base(a,c),rar:(a,c)=>rk[a.r]-rk[c.r]||base(a,c),cnt:(a,c)=>own(c)-own(a)||base(a,c),last:(a,c)=>(CO[c.id]?.z||0)-(CO[a.id]?.z||0)||base(a,c)};
 let co=new Intl.Collator(L),SORT=SORTS[localStorage.getItem(K+'Sort')]?localStorage.getItem(K+'Sort'):'neu';
-const inScope=()=>!scope?C:scope.t==='set'?SETS[scope.v].c:scope.t==='dex'?DEX[scope.v-1].c:C.filter(scope.t==='gen'?c=>c.g===scope.v:scope.t==='kind'?c=>c.k===scope.v:scope.t==='type'?c=>!c.k&&c.t.includes(scope.v):scope.t==='rar'?c=>c.r===scope.v:c=>c.il===scope.v);
-const scName=()=>({set:v=>N(SETS[v]),dex:v=>'#'+v+' '+N(DEX[v-1]),gen:v=>T('gen')(v)+' · '+region(v),kind:v=>T(v===1?'trainer':'energy'),type:v=>T('TN')[TY.indexOf(v)],rar:RN,il:v=>DB.I[v]}[scope.t](scope.v));
-function open(v,s){pos[view+(scope?scope.t:'')]=scrollY;from=s?{view,scope,from,q:q.value}:null;view=v;scope=s||null;q.value='';if(s)['fo','fg','ft','fr'].forEach(k=>$(k).value='');render();scrollTo(0,s?0:pos[v]||0)}
-function back(){const f=from;if(!f)return false;view=f.view;scope=f.scope;from=f.from;q.value=f.q;render();scrollTo(0,pos[view+(scope?scope.t:'')]||0);return true}
-window.goBack=()=>{const o=[d,M,$('scan')].find(x=>x.open);if(o){o.close();return'1'}if(back())return'1';if(view!=='home'){open('home');return'1'}return'0'};
+const inScope=()=>!scope?C:scope.t==='own'?C.filter(own):scope.t==='set'?SETS[scope.v].c:scope.t==='dex'?DEX[scope.v-1].c:C.filter(scope.t==='gen'?c=>c.g===scope.v:scope.t==='kind'?c=>c.k===scope.v:scope.t==='type'?c=>!c.k&&c.t.includes(scope.v):scope.t==='rar'?c=>c.r===scope.v:c=>c.il===scope.v);
+const scName=()=>({own:()=>T('mine'),set:v=>N(SETS[v]),dex:v=>'#'+v+' '+N(DEX[v-1]),gen:v=>T('gen')(v)+' · '+region(v),kind:v=>T(v===1?'trainer':'energy'),type:v=>T('TN')[TY.indexOf(v)],rar:RN,il:v=>DB.I[v]}[scope.t](scope.v));
+const pk=()=>view+(scope?scope.t:'')+(q.value.trim()?'?':'');function open(v,s){pos[pk()]=scrollY;from=s?{view,scope,from,q:q.value}:null;view=v;scope=s||null;q.value='';if(s)['fo','fg','ft','fr'].forEach(k=>$(k).value='');render();scrollTo(0,s?0:pos[v]||0)}
+function back(){const f=from;if(!f)return false;view=f.view;scope=f.scope;from=f.from;q.value=f.q;render();scrollTo(0,pos[pk()]||0);return true}
+window.goBack=()=>{const o=[d,M,$('scan')].find(x=>x.open);if(o){o.close();return'1'}if(back())return'1';if(view!=='home'||q.value.trim()){open('home');return'1'}return'0'};
 
 const ownOk=(v,n)=>!v||(v==='own'?n>0:v==='miss'?!n:n>1);
-function render(){dirty=false;const card=view==='cards'||!!scope;document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-selected',!scope&&t.dataset.v===view||!!scope&&t.dataset.v===root()));
-  $('home').hidden=!(view==='home'||view==='sets')||card;grid.hidden=$('more').hidden=!$('home').hidden;$('sort').hidden=!card;$('filters').hidden=view==='home'&&!card;$('ft').hidden=$('fr').hidden=!card;$('fg').hidden=!card&&view!=='dex';
-  if(q.value.trim()&&view==='home'&&!scope){view='cards';return render()}
+// Kartenliste: in einer Auswahl oder bei einer Suche in Sammlung und Preis-Check
+const cards=()=>!!scope||!!q.value.trim()&&(view==='home'||view==='info');
+function render(){dirty=false;const card=cards();document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-selected',t.dataset.v===root()));
+  $('home').hidden=view==='dex'||card;grid.hidden=$('more').hidden=!$('home').hidden;$('sort').hidden=!card;$('filters').hidden=(view==='home'||view==='info')&&!card;$('ft').hidden=$('fr').hidden=!card;$('fg').hidden=!card&&view!=='dex';
   grid.textContent='';tiles.clear();LI=[];shown=0;
-  if(card)listCards();else if(view==='dex')listDex();else if(view==='sets')renderSets();else renderHome();headInfo();fill()}
+  if(card)listCards();else if(view==='dex')listDex();else if(view==='sets')renderSets();else if(view==='info')$('home').replaceChildren(el('p',{},T('infoTxt')),el('button',{id:'infob',onclick:scan},T('infoGo')));else renderHome();headInfo();fill()}
 const root=()=>{let f=from;while(f&&f.scope)f=f.from;return f?f.view:view};
+const INFO=()=>root()==='info';// Preis-Check: nur ansehen, nie in die Sammlung buchen
 let hp=[0,0];function listCards(){const all=inScope(),f=finder(q.value),o=$('fo').value,g=$('fg').value,t=$('ft').value,r=$('fr').value;hp=all;
   LI=all.filter(c=>ownOk(o,own(c))&&(!g||c.g===+g)&&(!t||(t==='T'?c.k===1:t==='E'?c.k===2:!c.k&&c.t.includes(t)))&&(!r||c.r===+r)&&f(c)).sort(SORTS[SORT]);more();if(!LI.length)grid.append(el('p',{className:'mut',style:'grid-column:1/-1'},T('none')))}
 function listDex(){const z=nz(q.value),o=$('fo').value,g=$('fg').value,nr=/^\d+$/.test(z)?+z:0;let lg=0;
@@ -165,38 +175,52 @@ const src=c=>'img/'+c.im+'.webp',setImg=(im,c)=>{im.hidden=!c.im;if(c.im)im.src=
 const tpl=el('figure',{tabIndex:0,innerHTML:'<div class="pic"><span></span><img loading="lazy" decoding="async" alt=""><span class="n"></span><button class="add">+</button></div><figcaption><b></b> <span></span></figcaption>'});
 const tap=(f,fn)=>f.onclick=f.onkeydown=e=>{if(e.type==='keydown'&&(e.key!=='Enter'||e.target!==f))return;fn()};
 function tile(c){const f=tpl.cloneNode(true),[ph,im,nl,ad]=f.firstChild.children,[b,s]=f.lastChild.children;f.nl=nl;if(!c.im)ph.textContent=N(c);setImg(im,c);im.alt=N(c);b.textContent=c.nr;s.textContent=N(c);ad.ariaLabel=T('add')+': '+N(c);
-  ad.onclick=e=>{e.stopPropagation();book(c,1);toast(T('added')(N(c),own(c)))};tap(f,()=>openCard(c));tiles.set(c.i,f);paint(f,c);return f}
+  if(INFO())ad.remove();else ad.onclick=e=>{e.stopPropagation();book(c,1);toast(T('added')(N(c),own(c)))};tap(f,()=>openCard(c));tiles.set(c.i,f);paint(f,c);return f}
 function paint(f,c){const n=own(c);f.nl.textContent=n?n+'×':'';f.classList.toggle('own',n>0)}
 function dexTile(p){const f=tpl.cloneNode(true),[ph,im,nl,ad]=f.firstChild.children,[b,s]=f.lastChild.children,n=prog(p.c),c=p.c.find(c=>CO[c.id])||p.c.find(c=>c.im&&c.dx.length===1&&c.s.i>60)||p.c.find(c=>c.im)||p.c[0];ad.remove();if(c)setImg(im,c);else{im.remove();ph.textContent=T('noImg')}im.alt=N(p);b.textContent='#'+p.no;s.textContent=N(p);nl.textContent=n?n+'/'+p.c.length:'';f.classList.toggle('own',n>0);tap(f,()=>open('dex',{t:'dex',v:p.no}));return f}
-function headInfo(){const h=$('head');h.textContent='';if(!(view==='cards'||scope))return;const n=prog(hp);
+function headInfo(){const h=$('head');h.textContent='';if(!cards())return;const n=prog(hp),mine=scope&&scope.t==='own';
   if(scope){const s=scope.t==='set'?SETS[scope.v]:null;h.append(el('div',{className:'ln'},el('button',{className:'ghost',id:'bk',ariaLabel:T('back'),onclick:back},'‹'),el('h1',{},scName()),s&&s.l?el('img',{src:'logo/'+s.id+'.webp',alt:''}):''))}
-  h.append(el('p',{},T('of')(n,hp.length)+' · '+T('missing')(hp.length-n)+(scope&&scope.t==='set'?' · '+fDate(SETS[scope.v].t):'')+(LI.length!==hp.length?' · '+T('hits')(LI.length):'')),bar(n,hp.length))}
+  if(mine)h.append(el('p',{},T('hits')(LI.length)));else h.append(el('p',{},T('of')(n,hp.length)+' · '+T('missing')(hp.length-n)+(scope&&scope.t==='set'?' · '+fDate(SETS[scope.v].t):'')+(LI.length!==hp.length?' · '+T('hits')(LI.length):'')),bar(n,hp.length))}
 function row(t,a,fn,lg,sub){const n=prog(a);return el('li',{},el('button',{onclick:fn},lg||'',el('div',{className:'tx'},el('div',{className:'t1'},el('span',{},t),el('span',{},T('of')(n,a.length))),sub?el('div',{className:'mut'},sub):'',bar(n,a.length))))}
+// Kachelansicht: dieselben Einträge mit Bild, eigene Karte bevorzugt
+let KL=localStorage.getItem(K+'Kacheln')==='1';const art=a=>{const r=[...a].reverse(),c=r.find(c=>c.im&&CO[c.id])||r.find(c=>c.im),i=el('img',{className:'art',alt:'',loading:'lazy',decoding:'async'});if(c)i.src=src(c);return i};
 const en=t=>el('i',{className:'e '+t},t);
-function renderHome(){const H=$('home'),n=prog(C),k=Object.keys(CO).filter(i=>byId[i]),ex=k.reduce((s,i)=>s+tot(CO[i]),0);H.textContent='';
-  H.append(el('div',{className:'big'},T('of')(n,C.length)),el('div',{className:'mut'},T('copies')(ex)+' · Pokédex: '+T('of')(DEX.filter(p=>p.c.some(c=>CO[c.id])).length,DEX.length)),bar(n,C.length));
+function renderHome(){const H=$('home'),ul=(...k)=>el('ul',{className:KL?'ls kl':'ls'},...k),ro=(t,a,s,lg)=>{const l=row(t,a,()=>open('home',s),lg);if(KL)l.firstChild.prepend(art(a));return l},n=prog(C),k=Object.keys(CO).filter(i=>byId[i]),ex=k.reduce((s,i)=>s+tot(CO[i]),0);H.textContent='';
+  H.append(el('div',{className:'ht'},el('div',{className:'big'},T('of')(n,C.length)),el('button',{id:'kl',className:'ghost',onclick:()=>{KL=!KL;localStorage.setItem(K+'Kacheln',KL?1:0);const y=scrollY;render();scrollTo(0,y)}},T(KL?'list':'tiles'))),el('div',{className:'mut'},T('copies')(ex)+' · Pokédex: '+T('of')(DEX.filter(p=>p.c.some(c=>CO[c.id])).length,DEX.length)),bar(n,C.length));
   const r=k.sort((a,b)=>(CO[b].z||0)-(CO[a].z||0)).slice(0,20);
-  if(r.length)H.append(el('h3',{},T('recent')),el('div',{className:'strip'},...r.map(i=>{const c=byId[i],im=el('img',{alt:N(c),loading:'lazy',onclick:()=>{LI=r.map(i=>byId[i]);openCard(c)}});setImg(im,c);return im})));else H.append(el('p',{className:'lead'},T('empty')));
-  H.append(el('h3',{},T('byGen')),el('ul',{className:'ls'},...GE.map((_,g)=>row(T('gen')(g+1)+' · '+region(g+1),C.filter(c=>c.g===g+1),()=>open('home',{t:'gen',v:g+1})))),
-    el('h3',{},T('other')),el('ul',{className:'ls'},row(T('trainer'),C.filter(c=>c.k===1),()=>open('home',{t:'kind',v:1})),row(T('energy'),C.filter(c=>c.k===2),()=>open('home',{t:'kind',v:2}))),
-    el('h3',{},T('byType')),el('ul',{className:'ls'},...[...TY].map((t,i)=>row(T('TN')[i],C.filter(c=>!c.k&&c.t.includes(t)),()=>open('home',{t:'type',v:t}),en(t)))),
-    el('h3',{},T('byRar')),el('ul',{className:'ls'},...DB.R.map((_,i)=>i).sort((a,b)=>rk[b]-rk[a]).map(i=>row(RN(i),C.filter(c=>c.r===i),()=>open('home',{t:'rar',v:i})))),
+  if(r.length)H.append(el('h3',{},T('recent')),el('div',{className:'strip'},...r.map(i=>{const c=byId[i],im=el('img',{alt:N(c),loading:'lazy',onclick:()=>{LI=r.map(i=>byId[i]);openCard(c)}});setImg(im,c);return im})),el('button',{id:'mine',className:'ghost',onclick:()=>open('home',{t:'own',v:0})},T('mine')+' ('+k.length+')'));else H.append(el('p',{className:'lead'},T('empty')));
+  H.append(el('h3',{},T('byGen')),ul(...GE.map((_,g)=>ro(T('gen')(g+1)+' · '+region(g+1),C.filter(c=>c.g===g+1),{t:'gen',v:g+1}))),
+    el('h3',{},T('other')),ul(ro(T('trainer'),C.filter(c=>c.k===1),{t:'kind',v:1}),ro(T('energy'),C.filter(c=>c.k===2),{t:'kind',v:2})),
+    el('h3',{},T('byType')),ul(...[...TY].map((t,i)=>ro(T('TN')[i],C.filter(c=>!c.k&&c.t.includes(t)),{t:'type',v:t},en(t)))),
+    el('h3',{},T('byRar')),ul(...DB.R.map((_,i)=>i).sort((a,b)=>rk[b]-rk[a]).map(i=>ro(RN(i),C.filter(c=>c.r===i),{t:'rar',v:i}))),
     el('div',{className:'actions'},el('button',{id:'bkp',className:'ghost',onclick:backup},T('save')),el('button',{className:'ghost',onclick:restore},T('load')),WEB?el('button',{className:'ghost',onclick:e=>offlineAll(e.target)},T('offYes')):''))}
 function renderSets(){const H=$('home'),z=nz(q.value),o=$('fo').value;H.textContent='';
   [...SER].reverse().forEach(r=>{const a=SETS.filter(s=>{if(s.r!==r.id||z&&![nz(s.n),nz(s.nd),nz(s.a),nz(N(r))].some(x=>x.includes(z)))return false;const n=prog(s.c);return !o||(o==='miss'?n<s.c.length:o==='dup'?s.c.some(c=>own(c)>1):n>0)}).reverse();if(!a.length)return;
     H.append(el('h3',{},N(r)),el('ul',{className:'ls'},...a.map(s=>row(N(s),s.c,()=>open('sets',{t:'set',v:s.i}),el('span',{className:'lg'},s.l?el('img',{src:'logo/'+s.id+'.webp',alt:'',loading:'lazy'}):s.a||'–'),fDate(s.t)+(s.a?' · '+s.a:'')))))});if(!H.firstChild)H.append(el('p',{className:'mut'},T('none')))}
 
+// Preise live von TCGdex (Cardmarket in Euro, täglich neu); ohne Internet läuft alles andere weiter
+const PR={},eur=(n,u)=>n.toLocaleString(L,{style:'currency',currency:u||'EUR'}),
+  getPrice=c=>PR[c.id]=PR[c.id]||fetch('https://api.tcgdex.net/v2/en/cards/'+encodeURIComponent(c.id),{signal:AbortSignal.timeout?AbortSignal.timeout(12000):undefined}).then(r=>r.ok?r.json():r.status===404?{}:Promise.reject()).then(j=>j.pricing||{}).catch(e=>{delete PR[c.id];throw e});
+function price(c){const b=$('pr'),show=(...k)=>{if(cur===c&&$('pr')===b)b.replaceChildren(el('h3',{},T('price')),...k)},cm=id=>el('a',{className:'buy',target:'_blank',rel:'noopener',href:'https://www.cardmarket.com/'+L+'/Pokemon/Products'+(id?'?idProduct='+id:'/Search?searchString='+encodeURIComponent(c.n))},T(id?'buy':'find')),
+    day=t=>new Date(t).toLocaleDateString(L,{day:'numeric',month:'short'}),line=(n,t,l,a)=>t?el('div',{className:'pl'},el('span',{},n),el('b',{},eur(t)),el('small',{},[l&&T('pLow')+' '+eur(l),a&&T('pAvg')+' '+eur(a)].filter(Boolean).join(' · '))):'';
+  show(el('p',{className:'mut'},T('pLoad')),cm());
+  getPrice(c).then(p=>{const m=p.cardmarket,u=p.tcgplayer,id=m&&m.idProduct,us=u&&Object.values(u).find(x=>x&&x.marketPrice);
+    const ls=m?[line(T('pTrend'),m.trend,m.low,m.avg30),c.v.includes('r')?line(T('V').r,m['trend-holo'],m['low-holo'],m['avg30-holo']):''].filter(Boolean):[];// "-holo" ist bei Cardmarket der Reverse-Holo-Druck
+    if(ls.length)show(...ls,el('p',{className:'mut'},T('pInfo')(day(m.updated))),cm(id));
+    else if(us)show(el('div',{className:'pl'},el('span',{},T('pTrend')),el('b',{},eur(us.marketPrice,'USD'))),el('p',{className:'mut'},T('pUS')(day(u.updated))),cm(id));
+    else show(el('p',{className:'mut'},T('pNone')),cm(id))},()=>show(el('button',{className:'lk',onclick:()=>price(c)},T('pOff')),cm()))}
+
 // Detailansicht; Attacken und Texte kommen je Set aus d/<set>.js
 let cur=null;const DE={};window.DET=([s,x])=>DE[s]=x;
 const det=s=>DE[s]?Promise.resolve():new Promise((ok,no)=>{const e=el('script',{src:'d/'+s+'.js',onload:()=>{e.remove();ok()},onerror:()=>{e.remove();no()}});document.head.append(e)});
 const rich=t=>{const f=document.createDocumentFragment();t.split(/(\{[GRWLPFDMYNC]\})/).forEach(x=>f.append(/^\{.\}$/.test(x)?en(x[1]):x));return f};
-function qty(){const b=$('dq');if(!b)return;b.textContent='';const o=CO[cur.id]||{};[...new Set(cur.v+Object.keys(o).filter(k=>'nrh1'.includes(k)).join(''))].forEach(v=>b.append(el('div',{className:'qty'},el('span',{},T('V')[v]),el('button',{ariaLabel:T('less'),disabled:!o[v],onclick:()=>book(cur,-1,v)},'−'),el('b',{},o[v]||0),el('button',{ariaLabel:T('more'),disabled:o[v]>=99,onclick:()=>book(cur,1,v)},'+'))))}
+function qty(){const b=$('dq');if(!b||INFO())return;b.textContent='';const o=CO[cur.id]||{};[...new Set(cur.v+Object.keys(o).filter(k=>'nrh1'.includes(k)).join(''))].forEach(v=>b.append(el('div',{className:'qty'},el('span',{},T('V')[v]),el('button',{ariaLabel:T('less'),disabled:!o[v],onclick:()=>book(cur,-1,v)},'−'),el('b',{},o[v]||0),el('button',{ariaLabel:T('more'),disabled:o[v]>=99,onclick:()=>book(cur,1,v)},'+'))))}
 function openCard(c){cur=c;const s=c.s,D=$('dt'),i=LI.indexOf(c);$('di').hidden=!c.im;if(c.im)$('di').src=src(c);$('di').alt=N(c);$('dprev').disabled=i<1;$('dnext').disabled=i<0||i>=LI.length-1;
   const go=(t,v)=>()=>{d.close();if($('scan').open)$('scan').close();open(root(),{t,v})},lk=(t,f)=>el('button',{className:'lk',onclick:f},t),kv=el('dl',{className:'kv'}),add=(k,v)=>kv.append(el('dt',{},T(k)),el('dd',{},v));
   add('set',lk(N(s),go('set',s.i)));add('num',c.nr+(s.o&&/^\d/.test(c.nr)?' / '+s.o:'')+(s.a?' · '+s.a:''));add('date',fDate(s.t));add('rarity',lk(RN(c.r),go('rar',c.r)));
   if(c.t)add('type',el('span',{},...[...c.t].flatMap(t=>[en(t),T('TN')[TY.indexOf(t)]+' '])));if(c.hp)add('hp',c.hp);if(c.st||c.k)add('stage',c.k?[T(c.k===1?'trainer':'energy'),T('TT')[c.st]].filter(Boolean).join(' · '):T('ST')[c.st]);
   if(c.g)add('genL',lk(c.g+' · '+region(c.g),go('gen',c.g)));if(c.dx.length)add('dexL',el('span',{},...[...new Set(c.dx)].map(x=>lk('#'+x+' '+N(DEX[x-1])+' ',go('dex',x)))));if(DB.I[c.il])add('ill',lk(DB.I[c.il],go('il',c.il)));
-  const body=el('div');D.replaceChildren(el('h2',{},N(c)),L==='de'&&c.nd!==c.n?el('div',{className:'mut'},c.n):'',c.im?c.re?el('div',{className:'mut'},T('reImg')):'':el('div',{className:'mut'},T('noImg')),el('div',{id:'dq'}),kv,body,el('div',{className:'actions'},el('button',{id:'dclose',onclick:()=>d.close()},T('close'))));qty();
+  const body=el('div');D.replaceChildren(el('h2',{},N(c)),L==='de'&&c.nd!==c.n?el('div',{className:'mut'},c.n):'',c.im?c.re?el('div',{className:'mut'},T('reImg')):'':el('div',{className:'mut'},T('noImg')),el('div',{id:'dq'}),el('div',{id:'pr'}),kv,body,el('div',{className:'actions'},el('button',{id:'dclose',onclick:()=>d.close()},T(INFO()&&$('scan').open?'next':'close'))));qty();price(c);
   det(s.id).then(()=>{if(cur!==c)return;const x=DE[s.id][c.key]||{};if(x.e)add('evo',tw(x.e));if(x.w)add('weak',el('span',{},...x.w.flatMap(([t,v])=>[en(t),v+' '])));if(x.r)add('res',el('span',{},...x.r.flatMap(([t,v])=>[en(t),v+' '])));if(x.c)add('ret',el('span',{},...Array(x.c).fill(0).map(()=>en('C'))));if(x.m)add('reg',x.m);
     (x.b||[]).forEach(([t,n,e])=>body.append(el('div',{className:'atk'},el('div',{className:'h'},el('span',{},tw(n)),el('small',{},t)),el('p',{},rich(tw(e))))));
     (x.a||[]).forEach(([k,n,g,e])=>body.append(el('div',{className:'atk'},el('div',{className:'h'},el('span',{},...[...k].map(en)),el('span',{},tw(n)),el('span',{},g)),tw(e)?el('p',{},rich(tw(e))):'')));
@@ -204,7 +228,7 @@ function openCard(c){cur=c;const s=c.s,D=$('dt'),i=LI.indexOf(c);$('di').hidden=
   if(!d.open)d.showModal();d.scrollTop=0}
 const step=n=>{const i=LI.indexOf(cur)+n;if(LI[i]){while(shown<=i&&!grid.hidden&&shown<LI.length)more();openCard(LI[i])}};$('dprev').onclick=()=>step(-1);$('dnext').onclick=()=>step(1);
 d.onclick=M.onclick=e=>{if(e.target===e.currentTarget)e.currentTarget.close()};// Tipp neben das Fenster schließt es
-d.onclose=()=>{if(dirty&&!scope&&view==='home'){const y=scrollY;render();scrollTo(0,y)}};
+d.onclose=()=>{if(dirty&&!cards()&&view==='home'){const y=scrollY;render();scrollTo(0,y)}};
 function modal(...k){M.replaceChildren(...k,el('div',{className:'actions'},el('button',{className:'ghost',onclick:()=>M.close()},T('close'))));if(!M.open)M.showModal()}
 
 // Sammlung sichern und laden
@@ -221,7 +245,7 @@ function lang(){document.documentElement.lang=L;$('lang').value=L;co=new Intl.Co
   fs('fo',[['',T('allOwn')],['own',T('own')],['miss',T('miss')],['dup',T('dup')]]);fs('fg',[['',T('allGen')],...GE.map((_,g)=>[g+1,(g+1)+' · '+region(g+1)])]);fs('ft',[['',T('allType')],...[...TY].map((t,i)=>[t,T('TN')[i]]),['T',T('trainer')],['E',T('energy')]]);
   fs('fr',[['',T('allRar')],...DB.R.map((_,i)=>i).sort((a,b)=>rk[b]-rk[a]).map(i=>[i,RN(i)])]);fs('sort',Object.entries(T('S')));$('sort').value=SORT;$('s1').textContent=T('scOne');$('s2').textContent=T('scAuto');render();if(d.open)openCard(cur)}
 $('lang').onchange=()=>{L=$('lang').value;localStorage.setItem(K+'Lang',L);lang()};
-document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>open(t.dataset.v));
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{open(t.dataset.v);if(view==='info')scan()});
 ['fo','fg','ft','fr'].forEach(k=>$(k).onchange=()=>{render();scrollTo(0,0)});$('sort').onchange=()=>{SORT=$('sort').value;localStorage.setItem(K+'Sort',SORT);render();scrollTo(0,0)};
 let qt;q.oninput=()=>{clearTimeout(qt);qt=setTimeout(()=>{render();scrollTo(0,0)},150)};q.onkeydown=e=>{if(e.key==='Enter')q.blur()};
 
@@ -231,8 +255,8 @@ const SC={mode:localStorage.getItem(K+'Scan')==='1'?1:0,w:null,st:null,busy:fals
 const S_ASK=.6,scSure=(s,gap)=>s>=.74&&gap>=.15||s>=.67&&gap>=.22;// gemessen an zurückgehaltenen echten Kartenbildern (scan/check_js.mjs)
 const gap=rs=>{const o=rs.find(x=>x.g!==rs[0].g);return rs[0].s-(o?o.s:0)},twins=g=>C.filter(c=>GR[c.i]===g);
 function scLayout(){const W=innerWidth,H=innerHeight-60-100,w=Math.min(W*.8,H*.94*63/88),h=w*88/63;SC.f=[(W-w)/2,60+(H-h)/2,w,h];['left','top','width','height'].forEach((k,i)=>$('sf').style[k]=SC.f[i]+'px')}
-const scAim=()=>{SC.shown=null;SC.wait=false;$('scan').className='';$('sp').replaceChildren(T('scAim')(SC.mode))},scReset=()=>{SC.hit=null;SC.n=0;SC.unsure=0;SC.last=null;SC.gone=0;SC.miss=0};
-function scMode(m){SC.mode=m;localStorage.setItem(K+'Scan',m);$('s1').ariaPressed=String(!m);$('s2').ariaPressed=String(!!m);scAim();scReset()}
+const scAim=()=>{SC.shown=null;SC.wait=false;$('scan').className='';$('sp').replaceChildren(INFO()?T('infoAim'):T('scAim')(SC.mode))},scReset=()=>{SC.hit=null;SC.n=0;SC.unsure=0;SC.last=null;SC.gone=0;SC.miss=0};
+function scMode(m){if(INFO())m=0;else localStorage.setItem(K+'Scan',m);SC.mode=m;$('s1').parentElement.style.visibility=INFO()?'hidden':'';$('s1').ariaPressed=String(!m);$('s2').ariaPressed=String(!!m);scAim();scReset()}
 const scImg=c=>{const i=el('img',{alt:''});setImg(i,c);return i};
 function scBeep(ask){try{const a=SC.ac,o=a.createOscillator(),g=a.createGain();o.frequency.value=ask?560:1050;g.gain.setValueAtTime(.35,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+.16);o.connect(g).connect(a.destination);o.start();o.stop(a.currentTime+.17)}catch(e){}
   navigator.vibrate&&navigator.vibrate(ask?[60,60,60]:70);clearTimeout(SC.fl);$('scan').className=ask?'ask':'ok';if(!ask)SC.fl=setTimeout(()=>$('scan').className='',450)}
@@ -262,7 +286,7 @@ function scStop(){if(SC.st)SC.st.getTracks().forEach(t=>t.stop());SC.st=null;SC.
 function scLoad(){return SC.w?Promise.resolve():new Promise((ok,no)=>{const s=el('script',{src:'scan.js',onload:()=>{const D=scanData();GR=D.grp;const b=new Blob(['const scanCore='+scanCore+';let S,G,q;onmessage=e=>{const m=e.data;if(m.D){G=m.D.grp;S=scanCore(m.D);return}const r=S.find({data:new Uint8ClampedArray(m.d),width:'+CW+',height:'+CH+'},m.b,q);q=r[0].s>.72?r.q:null;postMessage(r.map(x=>({id:x.id,s:x.s,g:G[x.id]})))}']);
     SC.w=new Worker(URL.createObjectURL(b));SC.w.onmessage=e=>{SC.busy=false;if($('scan').open&&SC.st)scResult(e.data)};SC.w.postMessage({D});s.remove();ok()},onerror:no});document.head.append(s)})}
 let wl=null;async function keepOn(on){if(window.Android&&Android.keepOn)return Android.keepOn(on);if(!on){if(wl)wl.release();wl=null;return}try{wl=await navigator.wakeLock.request('screen')}catch(e){}}// Bildschirm bleibt beim Scannen an
-$('scanb').onclick=()=>{try{SC.ac=SC.ac||new(window.AudioContext||webkitAudioContext)();SC.ac.resume()}catch(e){}SC.added=[];$('scan').showModal();keepOn(true);scLayout();scMode(SC.mode);SC.shown='load';$('sp').textContent=T('scLoad');scLoad().then(()=>{SC.shown=null;scStart()},()=>{$('sp').textContent=T('scMiss')})};
+function scan(){try{SC.ac=SC.ac||new(window.AudioContext||webkitAudioContext)();SC.ac.resume()}catch(e){}SC.added=[];$('scan').showModal();keepOn(true);scLayout();scMode(localStorage.getItem(K+'Scan')==='1'?1:0);SC.shown='load';$('sp').textContent=T('scLoad');scLoad().then(()=>{SC.shown=null;scStart()},()=>{$('sp').textContent=T('scMiss')})}$('scanb').onclick=scan;
 $('s1').onclick=()=>scMode(0);$('s2').onclick=()=>scMode(1);$('sx').onclick=()=>$('scan').close();$('scan').onclose=()=>{scStop();keepOn(false);const y=scrollY;render();scrollTo(0,y)};
 addEventListener('resize',()=>{if($('scan').open)scLayout()});document.addEventListener('visibilitychange',()=>{if($('scan').open)document.hidden?scStop():scStart()});
 
